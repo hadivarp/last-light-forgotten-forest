@@ -110,7 +110,7 @@ const SCENARIOS = {
   /** The cover: night, a full camp, and three creatures at the rim of the firelight. */
   camp(world) {
     const { player, inventory, clock } = world;
-    clock.phase = 0.74;
+    clock.phase = 0.68; // early night: the dark has teeth but the wood still reads
     clock.day = 4;
     world.wasNight = true;
     world.weather.kind = 'fog';

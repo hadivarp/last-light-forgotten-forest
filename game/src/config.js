@@ -72,6 +72,7 @@ export const ITEMS = {
   wood: { name: 'Wood', kind: 'resource', tint: '#8a5a32' },
   stone: { name: 'Stone', kind: 'resource', tint: '#8d94a1' },
   berry: { name: 'Berries', kind: 'food', tint: '#d94f67', heals: 4, feeds: 17 },
+  cooked: { name: 'Roast Berries', kind: 'food', tint: '#e8903c', heals: 14, feeds: 38 },
   fiber: { name: 'Fiber', kind: 'resource', tint: '#9db070' },
   torch: { name: 'Torch', kind: 'light', tint: '#ffb44a', burn: 85, radius: 62 },
   axe: { name: 'Stone Axe', kind: 'tool', tint: '#b9c2cf', damage: 26, gather: 2 },
@@ -94,6 +95,7 @@ export const STRUCTURES = {
   campfire: {
     name: 'Campfire', radius: 8, light: 78, warmth: 1,
     fuelPerSecond: 0.1, fuelMax: 30, fuelStart: 12, repels: 1,
+    cookFuel: 2.5, cookBerries: 3,
   },
   shelter: { name: 'Lean-to', radius: 13, light: 0, warmth: 0, repels: 0 },
   totem: { name: 'Ward Totem', radius: 9, light: 22, warmth: 0, repels: 2, wardRadius: 96 },

@@ -117,7 +117,7 @@ const SCENARIOS = {
     build(world, 'shelter', ...Object.values(spotAt(world, player.x, player.y, 6, -46)));
     build(world, 'totem', ...Object.values(spotAt(world, player.x, player.y, -46, 26)));
 
-    Object.assign(inventory.counts, { wood: 23, stone: 14, berry: 7, fiber: 11, torch: 2, axe: 1, campfire: 1, shelter: 0, totem: 0 });
+    Object.assign(inventory.counts, { wood: 23, stone: 14, berry: 7, cooked: 4, fiber: 11, torch: 2, axe: 1, campfire: 1, shelter: 0, totem: 0 });
     inventory.slot = 2;
     player.torchBurn = ITEMS.torch.burn * 0.7;
     player.health = 72;
@@ -148,7 +148,7 @@ const SCENARIOS = {
     world.weather.kind = 'clear';
     world.weather.strength = 0;
 
-    Object.assign(inventory.counts, { wood: 9, stone: 5, berry: 4, fiber: 6, torch: 1, axe: 1, campfire: 0, shelter: 0, totem: 0 });
+    Object.assign(inventory.counts, { wood: 9, stone: 5, berry: 4, cooked: 1, fiber: 6, torch: 1, axe: 1, campfire: 0, shelter: 0, totem: 0 });
     inventory.slot = 2;
     player.health = 94;
     player.hunger = 71;
@@ -157,11 +157,22 @@ const SCENARIOS = {
     player.dir = 'right';
     player.frame = 1;
 
-    // Line the player up on a pine and hold a swing mid-arc, chips already flying.
+    // Line the player up on a pine standing in its own glade, so the act of chopping is
+    // the subject of the frame instead of one more trunk in a wall of them.
     const tree = world.nodes
       .filter((n) => n.alive && n.kind === 'tree')
       .sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y))[0];
     if (tree) {
+      for (const n of world.nodes) {
+        const d = Math.hypot(n.x - tree.x, n.y - tree.y);
+        if (n !== tree && n.alive && d < 56) { n.alive = false; n.cleared = true; n.respawnAt = 9e9; }
+      }
+      // A felled stump and the wood it gave, lying where the player left them.
+      const stump = world.nodes.find((n) => n.kind === 'tree' && n.cleared && Math.hypot(n.x - tree.x, n.y - tree.y) < 56);
+      if (stump) { stump.cleared = false; }
+      world.drops.push({ id: 'wood', n: 2, x: tree.x - 54, y: tree.y + 26, bob: 0.4 });
+      world.drops.push({ id: 'berry', n: 2, x: tree.x - 68, y: tree.y + 14, bob: 1.9 });
+
       player.x = tree.x - 20;
       player.y = tree.y + 6;
       player.swing = PLAYER.swingTime * 0.45;
@@ -187,9 +198,13 @@ const SCENARIOS = {
       };
     }
     // A Bramblehog already charging in from the open ground, so the day is not safe.
-    hunter(world, 'bramblehog', player.x + 96, player.y + 38, 'chase');
-    hunter(world, 'bramblehog', player.x - 118, player.y - 52, 'roam');
-    world.toasts.push({ text: 'Day 2 — gather before dusk', colour: '#7ee0c4', life: 2.2 });
+    const hog = hunter(world, 'bramblehog', player.x + 104, player.y + 52, 'chase');
+    const outer = world.scenarioTick;
+    world.scenarioTick = (w, dt) => {
+      if (outer) outer(w, dt);
+      hog.x = w.player.x + 104;
+      hog.y = w.player.y + 52;
+    };
     return 'playing';
   },
 
@@ -207,7 +222,7 @@ const SCENARIOS = {
     regrowRing(world, player.x, player.y, 36, 170, 30);
     build(world, 'campfire', ...Object.values(spotAt(world, player.x, player.y, -56, 30)));
 
-    Object.assign(inventory.counts, { wood: 16, stone: 9, berry: 3, fiber: 8, torch: 1, axe: 1, campfire: 1, shelter: 1, totem: 0 });
+    Object.assign(inventory.counts, { wood: 16, stone: 9, berry: 3, cooked: 2, fiber: 8, torch: 1, axe: 1, campfire: 1, shelter: 1, totem: 0 });
     inventory.slot = 2;
     player.torchBurn = ITEMS.torch.burn * 0.45;
     player.health = 41;
@@ -219,17 +234,20 @@ const SCENARIOS = {
     player.swing = PLAYER.swingTime * 0.5;
     player.swingAngle = -0.1;
 
-    const near = hunter(world, 'hollow', player.x + 26, player.y - 6, 'windup');
+    const near = hunter(world, 'hollow', player.x + 28, player.y - 4, 'windup');
     near.health = near.maxHealth * 0.45;
     near.hurtFlash = 0.8;
-    hunter(world, 'hollow', player.x + 74, player.y + 30);
-    hunter(world, 'stalker', player.x + 48, player.y - 52);
+    const far = hunter(world, 'hollow', player.x + 86, player.y + 44);
+    const stalker = hunter(world, 'stalker', player.x - 20, player.y - 58);
     world.particles.hitSpark(player.x + 24, player.y - 10);
     world.particles.burst(player.x + 26, player.y - 8, 10, ['#1a2030', '#9df0d6'], 58, { gravity: 30 });
     world.floaters.push({ x: player.x + 26, y: player.y - 22, text: '26', colour: '#ffd9a0', size: 1, life: 1, max: 1 });
 
-    // Hold the exchange: the axe keeps swinging, the Hollow keeps winding up to answer.
+    // Hold the exchange: the cast stays put, the axe keeps swinging, and the Hollow
+    // keeps winding up to answer.
+    const poses = [[near, player.x + 28, player.y - 4], [far, player.x + 86, player.y + 44], [stalker, player.x - 20, player.y - 58]];
     world.scenarioTick = (w) => {
+      poses.forEach(([e, px, py]) => { e.x = px; e.y = py; });
       if (w.player.swing <= 0.02) {
         w.player.swing = PLAYER.swingTime * 0.62;
         w.player.swingAngle = -0.1;
@@ -250,7 +268,7 @@ const SCENARIOS = {
     world.toasts.length = 0;
     world.crafting.open = true;
     world.crafting.cursor = 3;
-    Object.assign(world.inventory.counts, { wood: 19, stone: 12, berry: 6, fiber: 10, torch: 2, axe: 1, campfire: 1, shelter: 0, totem: 0 });
+    Object.assign(world.inventory.counts, { wood: 19, stone: 12, berry: 6, cooked: 3, fiber: 10, torch: 2, axe: 1, campfire: 1, shelter: 0, totem: 0 });
     return 'playing';
   },
 

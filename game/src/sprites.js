@@ -523,6 +523,14 @@ export function bakeItemIcon(id) {
       px(ctx, PALETTE.berry, bx, by, 4, 4);
       px(ctx, PALETTE.berryLit, bx, by, 2, 2);
     }
+  } else if (id === 'cooked') {
+    px(ctx, '#6b4a2a', 3, 11, 10, 2);
+    px(ctx, '#8a5f36', 3, 11, 10, 1);
+    for (const [bx, by] of [[3, 5], [8, 4], [5, 8]]) {
+      px(ctx, '#b4532f', bx, by, 5, 5);
+      px(ctx, '#e8903c', bx, by, 3, 3);
+      px(ctx, '#ffd08a', bx + 1, by + 1, 1, 1);
+    }
   } else if (id === 'fiber') {
     for (let i = 0; i < 5; i++) px(ctx, i % 2 ? PALETTE.fern : PALETTE.fernLit, 3 + i * 2, 3 + (i % 2), 1, 10);
     px(ctx, '#c9b06a', 3, 8, 11, 2);
@@ -587,13 +595,13 @@ export function bakeAtlas(seed) {
     }
   }
   for (const [id, item] of Object.entries(PALETTE_ITEM_TINTS)) atlas.drops[id] = bakeDrop(item);
-  for (const id of ['wood', 'stone', 'berry', 'fiber', 'torch', 'axe', 'campfire', 'shelter', 'totem']) {
+  for (const id of ['wood', 'stone', 'berry', 'cooked', 'fiber', 'torch', 'axe', 'campfire', 'shelter', 'totem']) {
     atlas.icons[id] = bakeItemIcon(id);
   }
   return atlas;
 }
 
 const PALETTE_ITEM_TINTS = {
-  wood: '#8a5a32', stone: '#8d94a1', berry: '#d94f67', fiber: '#9db070',
+  wood: '#8a5a32', stone: '#8d94a1', berry: '#d94f67', cooked: '#e8903c', fiber: '#9db070',
   torch: '#ffb44a', axe: '#b9c2cf', campfire: '#ff9a3c', shelter: '#7d6a4a', totem: '#7ee0c4',
 };

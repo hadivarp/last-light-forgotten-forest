@@ -1,13 +1,13 @@
-// What the survivor is carrying: counted stacks, a six-slot hotbar, and the rules for
+// What the survivor is carrying: counted stacks, the hotbar, and the rules for
 // eating, lighting and placing whatever is selected.
 
 import { ITEMS } from './config.js';
 
-export const HOTBAR = ['berry', 'torch', 'axe', 'campfire', 'shelter', 'totem'];
+export const HOTBAR = ['berry', 'cooked', 'torch', 'axe', 'campfire', 'shelter', 'totem'];
 
 export class Inventory {
   constructor() {
-    this.counts = { wood: 0, stone: 0, berry: 0, fiber: 0, torch: 0, axe: 0, campfire: 0, shelter: 0, totem: 0 };
+    this.counts = { wood: 0, stone: 0, berry: 0, cooked: 0, fiber: 0, torch: 0, axe: 0, campfire: 0, shelter: 0, totem: 0 };
     this.slot = 0;
     this.lastGain = null;
     this.gainTimer = 0;

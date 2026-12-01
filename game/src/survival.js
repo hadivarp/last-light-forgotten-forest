@@ -45,11 +45,16 @@ export function tickSurvival(player, dt, lit, isNight, sheltered) {
   return events;
 }
 
-/** Eats one berry. Returns false when there are none or the player is already full. */
-export function eat(player, inventory) {
-  const food = ITEMS.berry;
+/**
+ * Eats one of whatever food is held. Returns false when there is none or the player is
+ * already full. Roast berries feed more than twice what the raw ones do, which is the
+ * whole reason a fire is worth keeping fed past nightfall.
+ */
+export function eat(player, inventory, id = 'berry') {
+  const food = ITEMS[id];
+  if (!food || food.kind !== 'food') return false;
   if (player.hunger >= PLAYER.maxHunger - 0.5) return false;
-  if (!inventory.take('berry', 1)) return false;
+  if (!inventory.take(id, 1)) return false;
   player.hunger = Math.min(PLAYER.maxHunger, player.hunger + food.feeds);
   player.health = Math.min(PLAYER.maxHealth, player.health + food.heals);
   return true;

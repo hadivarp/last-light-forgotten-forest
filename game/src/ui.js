@@ -10,8 +10,9 @@ const CONTROLS = [
   ['SHIFT', 'sprint (costs hunger)'],
   ['MOUSE + LEFT CLICK', 'swing'],
   ['E', 'gather / use what is in reach'],
-  ['1 — 6', 'choose a slot'],
+  ['1 — 7', 'choose a slot'],
   ['F', 'eat, light a torch, or place a build'],
+  ['R', 'roast berries on a lit fire'],
   ['C', 'crafting book'],
   ['M', 'mute'],
 ];

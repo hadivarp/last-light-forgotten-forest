@@ -58,12 +58,29 @@ export function feedFire(s, inventory, logs = 1) {
   return fed;
 }
 
+/**
+ * Roasts berries on a lit fire. It costs fuel, which is wood, which is the same wood a
+ * fire needs to keep burning: food and light are bought from the same pile.
+ */
+export function cookAtFire(s, inventory) {
+  const spec = STRUCTURES.campfire;
+  if (s.kind !== 'campfire' || s.fuel < spec.cookFuel) return 0;
+  const batch = Math.min(spec.cookBerries, inventory.count('berry'));
+  if (batch <= 0) return 0;
+  inventory.take('berry', batch);
+  inventory.add('cooked', batch);
+  s.fuel = Math.max(0, s.fuel - spec.cookFuel);
+  return batch;
+}
+
 /** The prompt a structure shows when the player is close enough to use it. */
 export function promptFor(s, inventory, nearLitFire) {
   if (s.kind === 'campfire') {
     if (s.fuel <= 0) return inventory.has('wood') ? 'E  Light the fire (1 wood)' : 'E  Out of fuel — needs wood';
-    if (s.fuel >= STRUCTURES.campfire.fuelMax - 0.5) return 'Campfire burning';
-    return inventory.has('wood') ? 'E  Feed the fire (1 wood)' : 'Campfire burning';
+    const full = s.fuel >= STRUCTURES.campfire.fuelMax - 0.5;
+    const canCook = inventory.has('berry') && s.fuel >= STRUCTURES.campfire.cookFuel;
+    if (!full && inventory.has('wood')) return `E  Feed the fire (1 wood)${canCook ? '   ·   R  Roast berries' : ''}`;
+    return canCook ? 'R  Roast berries (costs fuel)' : 'Campfire burning';
   }
   if (s.kind === 'shelter') {
     return nearLitFire ? 'E  Rest until dawn' : 'E  Needs a lit fire nearby';

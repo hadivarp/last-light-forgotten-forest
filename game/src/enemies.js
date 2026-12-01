@@ -168,6 +168,8 @@ export class SpawnDirector {
 
   update(dt, world) {
     const { enemies, clock, player, terrain } = world;
+    // A held screenshot scene composes its own cast; the director stays out of it.
+    if (world.screenshot) return;
     this.timer -= dt;
 
     // Creatures that wandered far away are taken off the board to keep the frame cheap.

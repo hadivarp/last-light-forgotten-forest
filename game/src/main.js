@@ -10,7 +10,7 @@ import { DayNight } from './daynight.js';
 import { Weather } from './weather.js';
 import { Particles } from './particles.js';
 import { Lighting } from './lighting.js';
-import { Inventory } from './inventory.js';
+import { HOTBAR, Inventory } from './inventory.js';
 import { Crafting } from './crafting.js';
 import { Builder } from './building.js';
 import { Audio } from './audio.js';
@@ -22,7 +22,7 @@ import { eat, restInShelter, tickSurvival } from './survival.js';
 import { gather, nodeInReach, nodePrompt, updateNodes } from './resources.js';
 import { SpawnDirector, updateEnemy } from './enemies.js';
 import { cullDead, enemyStrike, nearestThreat, resolveSwing, updateFloaters } from './combat.js';
-import { feedFire, isLit, nearestLitFire, promptFor, updateStructure } from './structures.js';
+import { cookAtFire, feedFire, isLit, nearestLitFire, promptFor, updateStructure } from './structures.js';
 import { renderWorld } from './render.js';
 import { drawCrafting, drawHud } from './hud.js';
 import { drawDeath, drawFirstLight, drawTitle } from './ui.js';
@@ -227,7 +227,7 @@ function collectDrops(dt) {
 function handlePlayInput(dt) {
   const { player, inventory, builder, crafting, camera, audio: snd } = world;
 
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < HOTBAR.length; i++) {
     if (input.hit('Digit' + (i + 1))) {
       inventory.selectSlot(i);
       builder.cancel();
@@ -248,6 +248,7 @@ function handlePlayInput(dt) {
 
   if (input.hit('KeyE')) interact();
   if (input.hit('KeyF')) useSelected();
+  if (input.hit('KeyR')) roast();
   if (input.hit('Escape')) builder.cancel();
 }
 
@@ -300,13 +301,29 @@ function interact() {
   }
 }
 
+/** R: roast raw berries on a fire the player is standing by, spending its fuel. */
+function roast() {
+  const { player, inventory, structures, audio: snd } = world;
+  const fire = structures.find((s) => s.kind === 'campfire' && Math.hypot(s.x - player.x, s.y - player.y) < s.radius + 16);
+  if (!fire) return;
+  const cooked = cookAtFire(fire, inventory);
+  if (cooked > 0) {
+    snd.play('eat');
+    world.particles.burst(fire.x, fire.y - 8, 8, ['#e8903c', '#ffd08a'], 36, { glow: true, gravity: -14 });
+    toast(`Roasted ${cooked} berries — they feed twice as far`, '#e8903c');
+  } else {
+    snd.play('place-bad');
+    toast(inventory.has('berry') ? 'The fire is too low to cook on' : 'No berries to roast', '#e07a7a');
+  }
+}
+
 /** F: use the selected slot — eat it, light it, or start placing it. */
 function useSelected() {
   const { player, inventory, builder, audio: snd } = world;
   const id = inventory.selectedId;
   const item = ITEMS[id];
   if (item.kind === 'food') {
-    if (eat(player, inventory)) { snd.play('eat'); toast('You eat a handful of berries'); }
+    if (eat(player, inventory, id)) { snd.play('eat'); toast(`You eat ${item.name.toLowerCase()}`); }
     else snd.play('place-bad');
   } else if (item.kind === 'light') {
     if (lightTorch(player, inventory)) { snd.play('torch'); toast('Torch lit', '#ffb44a'); }

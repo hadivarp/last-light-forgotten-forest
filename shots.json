@@ -1,0 +1,6 @@
+[
+  { "name": "01-nightfall-camp.jpg", "query": "?shot=camp&seed=7", "about": "Night four. A worked camp: campfire, lean-to and ward totem, with two Hollows and a Gloom Stalker at the rim of the firelight." },
+  { "name": "02-gathering-day.jpg", "query": "?shot=gather&seed=12", "about": "Morning in the pines, an axe swing landing on a trunk while a Bramblehog charges in." },
+  { "name": "03-hollows-in-the-rain.jpg", "query": "?shot=fight&seed=7", "about": "Day five, downpour, torch guttering: a wounded Hollow winding up to strike." },
+  { "name": "04-crafting.jpg", "query": "?shot=craft&seed=7", "about": "The crafting book open over a lit camp at dusk." }
+]

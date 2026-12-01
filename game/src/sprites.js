@@ -16,11 +16,7 @@ export function surface(w, h) {
 
 const px = (ctx, c, x, y, w = 1, h = 1) => { ctx.fillStyle = c; ctx.fillRect(x | 0, y | 0, w, h); };
 
-/**
- * Traces a one-pixel dark edge around everything already drawn on a surface. This is
- * what lets a creature or a tree keep its shape against a busy forest floor, and what
- * keeps a silhouette readable once the night has taken most of its colour.
- */
+/** Traces a one-pixel dark edge, so a silhouette survives a busy floor and the night. */
 function outline(s, colour = 'rgba(6,10,14,0.85)') {
   const { ctx, w, h } = s;
   const src = ctx.getImageData(0, 0, w, h);
@@ -60,11 +56,7 @@ function blob(ctx, cx, cy, rx, ry, colour, seedFn, wobble = 0.3) {
   }
 }
 
-/**
- * A black pine: a bare trunk under four jagged tiers that narrow toward the crown. The
- * ragged outline is what gives the Forgotten Forest its skyline, so each tier's edge is
- * cut by noise rather than drawn as a clean triangle.
- */
+/** A black pine: a bare trunk under four noise-ragged tiers. The forest's skyline. */
 function bakePine(variant, seed) {
   const s = surface(38, 56);
   const { ctx } = s;
@@ -222,10 +214,7 @@ export function bakeFern(variant, seed) {
   return s.canvas;
 }
 
-/**
- * The survivor: a hooded figure in a teal cloak, baked per facing and walk frame so the
- * silhouette stays crisp instead of being redrawn with transforms each frame.
- */
+/** The survivor: a hooded figure in a teal cloak, baked per facing and walk frame. */
 export function bakePlayer(dir, frame, carryingLight) {
   const s = surface(20, 28);
   const { ctx } = s;
@@ -314,10 +303,7 @@ export function bakeHollow(frame) {
   return s.canvas;
 }
 
-/**
- * Bramblehog: a low, heavy forager with a humped back of pale quills and a blunt snout.
- * Broad and earthbound where the Hollow is tall and thin, so the two never read alike.
- */
+/** Bramblehog: low, heavy, quilled — broad where the Hollow is tall, so they differ. */
 export function bakeBramblehog(frame) {
   const s = surface(28, 22);
   const { ctx } = s;
@@ -358,11 +344,7 @@ export function bakeBramblehog(frame) {
   return s.canvas;
 }
 
-/**
- * Gloom Stalker: a small violet-eyed body slung under four long angled legs that rise
- * well above it. The legs are the silhouette, which is what makes it read as fast and
- * keeps it from being mistaken for the Hollow or the Bramblehog at a glance.
- */
+/** Gloom Stalker: a small body slung under four long legs. The legs are the silhouette. */
 export function bakeStalker(frame) {
   const s = surface(28, 26);
   const { ctx } = s;
@@ -424,10 +406,7 @@ export function bakeCampfireBase() {
   return s.canvas;
 }
 
-/**
- * The lean-to: a thatch roof sloping back from two front poles, with a dry dark mouth
- * and a bedroll inside. Seen from the game's high angle, so the roof is most of it.
- */
+/** The lean-to: a thatch roof on two poles, a dark mouth, a bedroll under it. */
 export function bakeShelter() {
   const s = surface(44, 40);
   const { ctx } = s;

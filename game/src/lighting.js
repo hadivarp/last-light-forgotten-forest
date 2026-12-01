@@ -7,10 +7,8 @@ import { isLit, lightRadius } from './structures.js';
 import { torchRadius } from './player.js';
 
 /**
- * Fills a lighting rig from the world: daylight as a whole-map fill, every lit
- * structure, the carried torch, and each creature's eyes. Gameplay reads this to decide
- * what is safe and the renderer reads it to decide what is visible, so both must see
- * exactly the same lights — hence one function rather than a copy on each side.
+ * Fills the rig: daylight, every lit structure, the carried torch, each creature's eyes.
+ * Gameplay and the renderer both read it, so they must see exactly the same lights.
  */
 export function gatherLights(world, lighting) {
   const { structures, player, clock, weather, enemies } = world;

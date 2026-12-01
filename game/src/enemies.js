@@ -30,10 +30,7 @@ export function makeEnemy(kind, x, y) {
   };
 }
 
-/**
- * One creature's turn. They roam until they see the player, close in, wind up with a
- * visible tell, then strike; light-fearing kinds break off and flee toward the dark.
- */
+/** One creature's turn: roam, chase, wind up, strike — or flee the light and the wards. */
 export function updateEnemy(e, dt, world, onAttack) {
   const spec = ENEMIES[e.kind];
   const { player, terrain, lighting, structures } = world;
@@ -150,10 +147,7 @@ function wardPush(structures, e) {
   return { x, y };
 }
 
-/**
- * Decides what the forest sends and when. Pressure climbs with the day count, the night
- * carries most of it, and nothing ever appears inside the player's view.
- */
+/** What the forest sends and when: pressure climbs by day, and nothing spawns on screen. */
 export class SpawnDirector {
   constructor(seed) {
     this.rng = makeRng(seed ^ 0x77aa33cc);

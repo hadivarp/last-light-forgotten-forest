@@ -17,11 +17,7 @@ export function readScenario() {
   };
 }
 
-/**
- * A spot at a chosen offset from a point, nudged along if the ground there is water or
- * already occupied. Scenes are laid out by hand so the camera frames them, rather than
- * letting a search drop everything in a heap.
- */
+/** A spot at a chosen offset from a point, nudged along if it is water or occupied. */
 function spotAt(world, x, y, dx, dy) {
   for (let i = 0; i < 24; i++) {
     const k = 1 + i * 0.07;
@@ -44,10 +40,7 @@ function regrowRing(world, x, y, inner, outer, want) {
   }
 }
 
-/**
- * Clears the ground around a camp. A couple of stumps are left standing as the mark of
- * the wood that paid for the camp; the rest is taken away so the clearing reads open.
- */
+/** Clears a camp's ground, leaving a couple of stumps as the mark of the wood it cost. */
 function clearCamp(world, x, y, radius, keepStumps = 2) {
   let stumps = 0;
   for (const n of world.nodes) {
@@ -95,10 +88,7 @@ function hunter(world, kind, x, y, state = 'chase') {
 }
 
 const SCENARIOS = {
-  /**
-   * The cover: night, a camp with every build standing, full inventory, a Hollow and a
-   * Stalker closing in. Everything the game is, in one frame.
-   */
+  /** The cover: night, a full camp, and three creatures at the rim of the firelight. */
   camp(world) {
     const { player, inventory, clock } = world;
     clock.phase = 0.74;
@@ -286,10 +276,7 @@ const SCENARIOS = {
   },
 };
 
-/**
- * Applies a named scenario and says which mode the game should boot into. Unknown names
- * fall through to the title, so a bad query never breaks the page.
- */
+/** Applies a named scenario and says which mode to boot into; unknown names fall back. */
 export function applyScenario(world, scenario, hooks) {
   const fn = SCENARIOS[scenario.name];
   if (!fn) return 'title';

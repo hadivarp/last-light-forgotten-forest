@@ -8,11 +8,7 @@ import { isLit } from './structures.js';
 import { playerBlinking } from './combat.js';
 import { swingPoint } from './player.js';
 
-/**
- * Everything on screen that needs sorting by its feet, gathered once per frame. The
- * island holds thousands of nodes, so anything outside the camera's margin is dropped
- * before the sort rather than drawn and clipped.
- */
+/** What needs sorting by its feet. Thousands of nodes, so cull before the sort. */
 function collectDrawables(world, camX, camY) {
   const list = [];
   const { nodes, structures, enemies, player, drops } = world;
@@ -85,6 +81,19 @@ function drawEyeGlow(ctx, world, camX, camY) {
   ctx.globalAlpha = 1;
 }
 
+/** Re-draws a sprite additively by how much light falls on it, so things catch the fire. */
+function rimLight(ctx, world, img, x, y, wx, wy) {
+  const dark = world.clock.sky().dark;
+  if (dark < 0.25) return;
+  const lit = world.lighting.litAt(wx, wy);
+  if (lit < 0.12) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = Math.min(0.2, lit * dark * 0.26);
+  ctx.drawImage(img, x, y);
+  ctx.restore();
+}
+
 function drawNode(ctx, world, n, camX, camY) {
   const { atlas } = world;
   const shake = n.shake > 0 ? Math.sin(n.shake * 60) * n.shake * 7 : 0;
@@ -99,10 +108,13 @@ function drawNode(ctx, world, n, camX, camY) {
 
   const x = Math.round(n.x - camX + shake + sway);
   const y = Math.round(n.y - camY);
-  if (n.kind === 'tree') ctx.drawImage(atlas.tree[n.variant], x - 19, y - 52);
-  else if (n.kind === 'rock') ctx.drawImage(atlas.rock[n.variant], x - 14, y - 22);
-  else if (n.kind === 'bush') ctx.drawImage(atlas.bush[n.variant], x - 11, y - 16);
-  else ctx.drawImage(atlas.fern[n.variant], x - 10, y - 15);
+  const art = n.kind === 'tree' ? atlas.tree[n.variant]
+    : n.kind === 'rock' ? atlas.rock[n.variant]
+      : n.kind === 'bush' ? atlas.bush[n.variant] : atlas.fern[n.variant];
+  const oy = n.kind === 'tree' ? 52 : n.kind === 'rock' ? 22 : n.kind === 'bush' ? 16 : 15;
+  const ox = n.kind === 'tree' ? 19 : n.kind === 'rock' ? 14 : n.kind === 'bush' ? 11 : 10;
+  ctx.drawImage(art, x - ox, y - oy);
+  rimLight(ctx, world, art, x - ox, y - oy, n.x, n.y);
 }
 
 function drawStructure(ctx, world, s, camX, camY) {
@@ -115,6 +127,7 @@ function drawStructure(ctx, world, s, camX, camY) {
     if (isLit(s)) drawFlame(ctx, x, y - 10, s.flicker, Math.min(1, 0.45 + s.fuel / 13));
   } else if (s.kind === 'shelter') {
     ctx.drawImage(atlas.shelter, x - 22, y - 35 + rise);
+    rimLight(ctx, world, atlas.shelter, x - 22, y - 35 + rise, s.x, s.y);
   } else {
     ctx.drawImage(atlas.totem, x - 11, y - 28 + rise);
     const pulse = 0.6 + 0.4 * Math.sin(s.flicker * 0.4);
@@ -217,6 +230,7 @@ function drawPlayer(ctx, world, camX, camY) {
   if (blinking) ctx.globalAlpha = 0.4;
   ctx.drawImage(img, x, y);
   ctx.restore();
+  if (!blinking) rimLight(ctx, world, img, x, y, player.x, player.y);
 
   if (player.hurtFlash > 0) {
     ctx.save();

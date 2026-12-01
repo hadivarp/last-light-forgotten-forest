@@ -176,8 +176,7 @@ function update(dt) {
     if (world.toasts[i].life <= 0) world.toasts.splice(i, 1);
   }
 
-  // A held screenshot scene re-arms its own pose each frame (a swing mid-arc, chips in
-  // the air), so the shot does not have to be caught in the first few frames.
+  // A held screenshot scene re-arms its own pose each frame.
   if (world.screenshot && world.scenarioTick) world.scenarioTick(world, dt);
 
   world.threat = nearestThreat(world.enemies, player);

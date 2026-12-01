@@ -30,6 +30,21 @@ export function updateFloaters(floaters, dt) {
  * Resolves a swing: everything inside the arc takes a hit, is knocked back, and flashes.
  * The bare-handed damage is deliberately poor, so an axe is worth the stone it costs.
  */
+/** Scatters what a felled creature leaves, for the player to walk over and pick up. */
+function spillDrops(world, enemy) {
+  const spoils = ENEMIES[enemy.kind].drops;
+  if (!spoils) return;
+  for (const [id, n] of Object.entries(spoils)) {
+    const a = Math.random() * Math.PI * 2;
+    world.drops.push({
+      id, n,
+      x: enemy.x + Math.cos(a) * 7,
+      y: enemy.y + Math.sin(a) * 5,
+      bob: Math.random() * 6.3,
+    });
+  }
+}
+
 export function resolveSwing(world) {
   const { player, enemies, particles, floaters, camera, audio, inventory } = world;
   const hasAxe = inventory.hasAxe;
@@ -60,6 +75,7 @@ export function resolveSwing(world) {
       e.deathTime = 0.4;
       player.kills++;
       particles.creatureDeath(e.x, e.y - 6, DEATH_COLOURS[e.kind]);
+      spillDrops(world, e);
       floaters.push(makeFloater(e.x, e.y - 22, ENEMIES[e.kind].name + ' felled', PALETTE.light[2], 0.85));
       audio.play('kill');
       camera.kick(0.5);

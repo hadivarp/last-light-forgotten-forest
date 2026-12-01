@@ -13,6 +13,7 @@ export class Input {
     this.held = new Set();
     this.pressed = new Set();
     this.mouse = { x: 0, y: 0, down: false, clicked: false, rightClicked: false };
+    this.wheel = 0;
     this.canvas = canvas;
 
     addEventListener('keydown', (e) => {
@@ -35,6 +36,10 @@ export class Input {
     });
     addEventListener('mouseup', (e) => { if (e.button === 0) this.mouse.down = false; });
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      this.wheel += e.deltaY > 0 ? 1 : -1;
+    }, { passive: false });
   }
 
   /** The movement axis as a normalised vector, so diagonals are not faster. */
@@ -57,6 +62,7 @@ export class Input {
   /** Clears the edge-triggered state. Called at the end of every frame. */
   endFrame() {
     this.pressed.clear();
+    this.wheel = 0;
     this.mouse.clicked = false;
     this.mouse.rightClicked = false;
   }

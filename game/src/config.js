@@ -108,18 +108,21 @@ export const ENEMIES = {
     sight: 118, attackRange: 15, attackDelay: 0.9, windup: 0.42,
     fearsLight: true, nightOnly: true, xp: 1,
     eyeGlow: { colour: '#9df0d6', radius: 17 },
+    drops: { fiber: 1 },
   },
   bramblehog: {
     name: 'Bramblehog', health: 62, speed: 36, damage: 15, radius: 7,
     sight: 96, attackRange: 18, attackDelay: 1.6, windup: 0.55,
     charge: { speed: 150, time: 0.85 }, fearsLight: false, nightOnly: false, xp: 2,
     eyeGlow: { colour: '#ff7a4a', radius: 11 },
+    drops: { berry: 2 },
   },
   stalker: {
     name: 'Gloom Stalker', health: 36, speed: 58, damage: 9, radius: 5,
     sight: 160, attackRange: 14, attackDelay: 0.75, windup: 0.3,
     leap: { speed: 190, time: 0.4 }, fearsLight: true, nightOnly: true, xp: 2,
     eyeGlow: { colour: '#cf74ff', radius: 19 },
+    drops: { fiber: 2 },
   },
 };
 

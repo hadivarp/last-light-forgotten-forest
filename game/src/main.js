@@ -217,6 +217,7 @@ function handlePlayInput(dt) {
       snd.play('ui');
     }
   }
+  if (input.wheel !== 0) { inventory.cycle(input.wheel); builder.cancel(); snd.play('ui'); }
   if (input.hit('KeyC') || input.hit('Tab')) { crafting.toggle(); builder.cancel(); snd.play('ui'); }
   if (input.hit('KeyM')) toast(snd.toggleMute() ? 'Sound off' : 'Sound on');
 

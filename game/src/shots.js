@@ -1,6 +1,5 @@
-// Scenario set-ups the game can boot straight into, so a screenshot shows a real frame
-// of a real run instead of an empty first second. Everything here drives the same
-// systems play does: it only decides where the run has got to.
+// Scenario set-ups the game boots into, so a screenshot shows a real frame of a real
+// run. Everything here drives the same systems play does; it only sets where it got to.
 
 import { ITEMS, NODES, PLAYER, STRUCTURES, TILE } from './config.js';
 import { makeRng } from './rng.js';
@@ -31,10 +30,7 @@ function spotAt(world, x, y, dx, dy) {
   return { x: x + dx, y: y + dy };
 }
 
-/**
- * Plants scrub and boulders in a ring around a scene. A clearing edged by nothing but
- * pine trunks reads as empty; bushes and rock give the middle distance something to be.
- */
+/** Plants scrub and boulders in a ring, so the middle distance is not bare trunks. */
 function scatterRing(world, x, y, inner, outer, wants) {
   const rng = makeRng(Math.round(x * 31 + y * 17));
   for (const [kind, count] of wants) {

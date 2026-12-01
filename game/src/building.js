@@ -49,10 +49,7 @@ export class Builder {
     this.ghost.reason = reason;
   }
 
-  /**
-   * Builds at the ghost. Returns the new structure, or null when the spot was no good,
-   * so the caller can play the right sound.
-   */
+  /** Builds at the ghost, or returns null when the spot was no good. */
   place(world) {
     if (!this.active || !this.ghost.valid) return null;
     const item = ITEMS[this.itemId];

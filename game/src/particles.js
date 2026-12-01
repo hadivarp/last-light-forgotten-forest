@@ -1,5 +1,4 @@
-// One pooled particle system for every puff of the game: wood chips, stone grit, berry
-// juice, embers, smoke, the dust a footfall lifts and the burst a creature leaves.
+// One pooled particle system: chips, grit, juice, embers, smoke, dust and death.
 
 const MAX = 620;
 

@@ -58,10 +58,7 @@ export function feedFire(s, inventory, logs = 1) {
   return fed;
 }
 
-/**
- * Roasts berries on a lit fire. It costs fuel, which is wood, which is the same wood a
- * fire needs to keep burning: food and light are bought from the same pile.
- */
+/** Roasts berries on a lit fire. Food and light are bought from the same wood pile. */
 export function cookAtFire(s, inventory) {
   const spec = STRUCTURES.campfire;
   if (s.kind !== 'campfire' || s.fuel < spec.cookFuel) return 0;

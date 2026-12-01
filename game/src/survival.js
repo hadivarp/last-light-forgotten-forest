@@ -3,11 +3,7 @@
 
 import { ITEMS, PLAYER, SURVIVAL } from './config.js';
 
-/**
- * Advances every meter for one frame.
- * `lit` is how much light falls on the player, 0 in open dark to 1 beside a fire.
- * Returns the events the rest of the game should react to (a sound, a flash, a death).
- */
+/** Advances every meter. `lit` is 0 in open dark, 1 beside a fire. */
 export function tickSurvival(player, dt, lit, isNight, sheltered) {
   const events = [];
 
@@ -45,11 +41,7 @@ export function tickSurvival(player, dt, lit, isNight, sheltered) {
   return events;
 }
 
-/**
- * Eats one of whatever food is held. Returns false when there is none or the player is
- * already full. Roast berries feed more than twice what the raw ones do, which is the
- * whole reason a fire is worth keeping fed past nightfall.
- */
+/** Eats whatever food is held. Roast berries feed twice what raw ones do. */
 export function eat(player, inventory, id = 'berry') {
   const food = ITEMS[id];
   if (!food || food.kind !== 'food') return false;

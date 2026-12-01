@@ -61,10 +61,7 @@ export function groundAt(terrain, x, y, tile) {
   return terrain.ground[ty * terrain.width + tx];
 }
 
-/**
- * Scatters resource nodes by biome: deep moss grows thick woods, dirt grows scrub and
- * rock, mire grows ferns, and nothing grows in water or on bare shore.
- */
+/** Scatters nodes by biome: moss grows woods, dirt scrub and rock, mire ferns. */
 export function scatterNodes(terrain, seed, tile) {
   const rng = makeRng(seed ^ 0x5bf03635);
   const nodes = [];
@@ -76,9 +73,7 @@ export function scatterNodes(terrain, seed, tile) {
       const g = terrain.ground[ty * width + tx];
       if (g === GROUND.WATER || g === GROUND.SHORE) continue;
 
-      // Two noise fields decide what grows: `density` thickens and thins the wood, and
-      // `clearing` punches glades through it. Without the glades the island comes out as
-      // wall-to-wall canopy with no ground to read, build on or fight in.
+      // `density` thickens and thins the wood; `clearing` punches glades through it.
       const density = fbm(tx * 0.06, ty * 0.06, seed + 2024, 3);
       const clearing = fbm(tx * 0.021 - 300, ty * 0.021 + 300, seed + 4096, 2);
       const open = clearing < 0.42 ? 0.12 : 1;

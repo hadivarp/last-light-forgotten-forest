@@ -155,11 +155,7 @@ export class SpawnDirector {
     this.nightPeak = 0;
   }
 
-  /**
-   * How many creatures may be abroad at once. Day one sends a single Bramblehog, so a
-   * first run has room to learn the gathering loop and reach dusk with a torch; the
-   * pressure climbs with every day survived, by day and by night alike.
-   */
+  /** How many may be abroad at once: one on day one, climbing with every day survived. */
   cap(clock) {
     if (!clock.isNight) {
       return Math.min(SPAWNS.dayCapMax, SPAWNS.dayCapBase + Math.floor((clock.day - 1) * SPAWNS.dayCapPerDay));

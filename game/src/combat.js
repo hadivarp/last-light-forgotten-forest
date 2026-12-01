@@ -26,10 +26,7 @@ export function updateFloaters(floaters, dt) {
   }
 }
 
-/**
- * Resolves a swing: everything inside the arc takes a hit, is knocked back, and flashes.
- * The bare-handed damage is deliberately poor, so an axe is worth the stone it costs.
- */
+/** Resolves a swing. Bare hands hit poorly on purpose, so an axe is worth its stone. */
 /** Scatters what a felled creature leaves, for the player to walk over and pick up. */
 function spillDrops(world, enemy) {
   const spoils = ENEMIES[enemy.kind].drops;

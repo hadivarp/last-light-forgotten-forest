@@ -105,9 +105,7 @@ function update(dt) {
   weather.update(dt, clock.isNight);
   audio.setTension(clock.sky().dark);
 
-  // Dusk on the first day is the one moment a new player must be told what to do: a
-  // torch is two wood and a fiber, and it is the whole difference between night one
-  // being survivable and being a death sentence.
+  // Dusk is the one moment a new player must be told what to do.
   if (clock.isDusk && !world.duskWarned) {
     world.duskWarned = true;
     audio.play('warn');
@@ -174,9 +172,7 @@ function update(dt) {
   const sheltered = world.structures.some((s) => s.kind === 'shelter' && Math.hypot(s.x - player.x, s.y - player.y) < s.radius);
   tickSurvival(player, dt, lit, clock.isNight, sheltered);
 
-  // One place owns the end of a run. A creature's blow clears `alive` inside
-  // damagePlayer and the meters clear it inside tickSurvival, so watching the flag
-  // here catches every way of dying; watching only the meters missed death in combat.
+  // One place owns the end of a run: a blow and the meters both clear `alive`.
   if (!player.alive && mode === 'playing') {
     mode = 'dead';
     audio.play('death');

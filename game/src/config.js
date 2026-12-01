@@ -23,7 +23,7 @@ export const GROUND = {
 
 /** How long one in-game day lasts, and how the clock splits it. */
 export const CLOCK = {
-  daySeconds: 150,
+  daySeconds: 168,
   dawn: 0.0,
   morning: 0.08,
   dusk: 0.56,
@@ -52,9 +52,9 @@ export const SURVIVAL = {
   hungerPerSecond: 0.62,
   sprintHungerPerSecond: 2.4,
   starveDamagePerSecond: 3.2,
-  lightDrainPerSecond: 7.0,
+  lightDrainPerSecond: 5.5,
   lightRecoverPerSecond: 26.0,
-  darkDamagePerSecond: 4.5,
+  darkDamagePerSecond: 3.6,
   healPerSecondFed: 1.4,
   healHungerFloor: 55,
 };
@@ -111,8 +111,8 @@ export const ENEMIES = {
     drops: { fiber: 1 },
   },
   bramblehog: {
-    name: 'Bramblehog', health: 62, speed: 36, damage: 15, radius: 7,
-    sight: 96, attackRange: 18, attackDelay: 1.6, windup: 0.55,
+    name: 'Bramblehog', health: 62, speed: 36, damage: 12, radius: 7,
+    sight: 96, attackRange: 18, attackDelay: 1.9, windup: 0.55,
     charge: { speed: 150, time: 0.85 }, fearsLight: false, nightOnly: false, xp: 2,
     eyeGlow: { colour: '#ff7a4a', radius: 11 },
     drops: { berry: 2 },
@@ -131,11 +131,13 @@ export const SPAWNS = {
   ringMin: 150,
   ringMax: 230,
   cullDistance: 460,
-  dayCap: 4,
+  dayCapBase: 1,
+  dayCapPerDay: 1,
+  dayCapMax: 4,
   nightCapBase: 7,
   nightCapPerDay: 2.5,
   nightCapMax: 26,
-  intervalDay: 7.5,
+  intervalDay: 9.5,
   intervalNightBase: 3.2,
 };
 

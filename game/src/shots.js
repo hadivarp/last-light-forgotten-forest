@@ -2,7 +2,8 @@
 // of a real run instead of an empty first second. Everything here drives the same
 // systems play does: it only decides where the run has got to.
 
-import { ITEMS, PLAYER, STRUCTURES, TILE } from './config.js';
+import { ITEMS, NODES, PLAYER, STRUCTURES, TILE } from './config.js';
+import { makeRng } from './rng.js';
 import { makeStructure } from './structures.js';
 import { makeEnemy } from './enemies.js';
 import { isBlocking } from './worldgen.js';
@@ -28,6 +29,28 @@ function spotAt(world, x, y, dx, dy) {
     if (!clash) return { x: px, y: py };
   }
   return { x: x + dx, y: y + dy };
+}
+
+/**
+ * Plants scrub and boulders in a ring around a scene. A clearing edged by nothing but
+ * pine trunks reads as empty; bushes and rock give the middle distance something to be.
+ */
+function scatterRing(world, x, y, inner, outer, wants) {
+  const rng = makeRng(Math.round(x * 31 + y * 17));
+  for (const [kind, count] of wants) {
+    for (let i = 0; i < count; i++) {
+      const a = rng() * Math.PI * 2;
+      const d = inner + rng() * (outer - inner);
+      const px = x + Math.cos(a) * d, py = y + Math.sin(a) * d;
+      if (isBlocking(world.terrain, Math.floor(px / TILE), Math.floor(py / TILE))) continue;
+      const spec = NODES[kind];
+      world.nodes.push({
+        id: 90000 + world.nodes.length, kind, x: px, y: py,
+        hits: spec.hits, radius: spec.radius, tall: spec.tall,
+        variant: rng.int(3), sway: rng() * 6.3, respawnAt: 0, alive: true, shake: 0,
+      });
+    }
+  }
 }
 
 /** Puts the forest back around a camp, so a cleared scene is not ringed by bare ground. */
@@ -101,6 +124,7 @@ const SCENARIOS = {
     // A camp the player has clearly worked: the ground cleared, the wood pushed back.
     clearCamp(world, player.x, player.y, 62);
     regrowRing(world, player.x, player.y, 64, 190, 40);
+    scatterRing(world, player.x, player.y, 70, 150, [['bush', 5], ['rock', 4], ['fern', 5]]);
 
     const fire = spotAt(world, player.x, player.y, 30, 6);
     build(world, 'campfire', fire.x, fire.y);
@@ -175,13 +199,15 @@ const SCENARIOS = {
 
       // Hold the gather going: the swing re-arms and the chips keep flying, so the
       // frame shows the act rather than the second after it.
-      world.scenarioTick = (w) => {
+      let sinceChips = 0;
+      world.scenarioTick = (w, dt) => {
         if (w.player.swing <= 0.02) {
           w.player.swing = PLAYER.swingTime * 0.55;
           w.player.swingAngle = -0.25;
           tree.shake = 0.22;
-          w.particles.woodChips(tree.x - 4, tree.y - 20);
         }
+        sinceChips += dt;
+        if (sinceChips > 0.7) { sinceChips = 0; w.particles.woodChips(tree.x - 4, tree.y - 20); }
         if (w.floaters.length === 0) {
           w.floaters.push({ x: tree.x, y: tree.y - 30, text: '+4 Wood', colour: '#7ee0c4', size: 1.15, life: 1, max: 1 });
         }
@@ -201,16 +227,18 @@ const SCENARIOS = {
   /** The fight: a Hollow winding up on a torch-lit player, blood and sparks in the air. */
   fight(world) {
     const { player, inventory, clock } = world;
-    clock.phase = 0.82;
+    clock.phase = 0.7;
     clock.day = 5;
     world.wasNight = true;
     world.weather.kind = 'rain';
-    world.weather.strength = 0.8;
-    world.weather.target = 0.8;
+    world.weather.strength = 0.85;
+    world.weather.target = 0.85;
 
-    clearCamp(world, player.x, player.y, 34);
-    regrowRing(world, player.x, player.y, 36, 170, 30);
-    build(world, 'campfire', ...Object.values(spotAt(world, player.x, player.y, -56, 30)));
+    clearCamp(world, player.x, player.y, 40);
+    regrowRing(world, player.x, player.y, 42, 170, 30);
+    scatterRing(world, player.x, player.y, 54, 140, [['bush', 4], ['rock', 3], ['fern', 4]]);
+    const hearth = build(world, 'campfire', ...Object.values(spotAt(world, player.x, player.y, -34, 20)));
+    hearth.fuel = STRUCTURES.campfire.fuelMax;
 
     Object.assign(inventory.counts, { wood: 16, stone: 9, berry: 3, cooked: 2, fiber: 8, torch: 1, axe: 1, campfire: 1, shelter: 1, totem: 0 });
     inventory.slot = 2;
@@ -236,12 +264,19 @@ const SCENARIOS = {
     // Hold the exchange: the cast stays put, the axe keeps swinging, and the Hollow
     // keeps winding up to answer.
     const poses = [[near, player.x + 28, player.y - 4], [far, player.x + 86, player.y + 44], [stalker, player.x - 20, player.y - 58]];
-    world.scenarioTick = (w) => {
+    let sinceSpark = 0;
+    world.scenarioTick = (w, dt) => {
       poses.forEach(([e, px, py]) => { e.x = px; e.y = py; });
       if (w.player.swing <= 0.02) {
         w.player.swing = PLAYER.swingTime * 0.62;
         w.player.swingAngle = -0.1;
-        w.particles.hitSpark(w.player.x + 24, w.player.y - 10);
+      }
+      // The sparks land on their own beat. Re-fired every swing they stack into a
+      // column of glowing pixels instead of reading as one blow connecting.
+      sinceSpark += dt;
+      if (sinceSpark > 0.8) {
+        sinceSpark = 0;
+        w.particles.hitSpark(w.player.x + 24, w.player.y - 8);
         w.floaters.push({ x: w.player.x + 26, y: w.player.y - 22, text: '26', colour: '#ffd9a0', size: 1, life: 1, max: 1 });
       }
       near.state = 'windup';
@@ -254,7 +289,16 @@ const SCENARIOS = {
   /** The crafting book open over a lit camp at dusk. */
   craft(world) {
     SCENARIOS.camp(world);
-    world.clock.phase = 0.6;
+    // Daylight behind the panel: at contact-sheet size a night shot of a dark UI box
+    // reads as nothing at all, while the same panel over a green wood reads as a game.
+    world.clock.phase = 0.3;
+    world.clock.day = 3;
+    world.wasNight = false;
+    world.weather.kind = 'clear';
+    world.weather.strength = 0;
+    world.weather.target = 0;
+    world.enemies.length = 0;
+    world.scenarioTick = null;
     world.toasts.length = 0;
     world.crafting.open = true;
     world.crafting.cursor = 3;

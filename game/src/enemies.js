@@ -155,8 +155,15 @@ export class SpawnDirector {
     this.nightPeak = 0;
   }
 
+  /**
+   * How many creatures may be abroad at once. Day one sends a single Bramblehog, so a
+   * first run has room to learn the gathering loop and reach dusk with a torch; the
+   * pressure climbs with every day survived, by day and by night alike.
+   */
   cap(clock) {
-    if (!clock.isNight) return SPAWNS.dayCap;
+    if (!clock.isNight) {
+      return Math.min(SPAWNS.dayCapMax, SPAWNS.dayCapBase + Math.floor((clock.day - 1) * SPAWNS.dayCapPerDay));
+    }
     return Math.min(SPAWNS.nightCapMax, SPAWNS.nightCapBase + Math.floor((clock.day - 1) * SPAWNS.nightCapPerDay));
   }
 
@@ -192,6 +199,8 @@ export class SpawnDirector {
       if (clock.day >= 2 && this.rng() < 0.3) return 'stalker';
       return this.rng() < 0.86 ? 'hollow' : 'bramblehog';
     }
+    // Nothing hunts in the first morning: the opening minutes are for learning the woods.
+    if (clock.day === 1 && clock.phase < 0.25) return null;
     return this.rng() < 0.82 ? 'bramblehog' : null;
   }
 

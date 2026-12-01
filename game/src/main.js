@@ -77,6 +77,7 @@ function createWorld(seed) {
     prompt: '',
     threat: null,
     wasNight: false,
+    duskWarned: false,
     screenshot: false,
     scenarioTick: null,
     intro: 6,
@@ -103,6 +104,18 @@ function update(dt) {
   clock.advance(dt);
   weather.update(dt, clock.isNight);
   audio.setTension(clock.sky().dark);
+
+  // Dusk on the first day is the one moment a new player must be told what to do: a
+  // torch is two wood and a fiber, and it is the whole difference between night one
+  // being survivable and being a death sentence.
+  if (clock.isDusk && !world.duskWarned) {
+    world.duskWarned = true;
+    audio.play('warn');
+    toast(inventory.has('torch') || world.structures.some((s) => s.kind === 'campfire')
+      ? 'Dusk — light up before the dark arrives'
+      : 'Dusk — craft a torch (2 wood, 1 fiber) before the dark arrives', '#f2c558');
+  }
+  if (!clock.isNight && !clock.isDusk) world.duskWarned = false;
 
   // Nightfall and dawn are announced, because both change what the player should do.
   if (clock.isNight && !world.wasNight) {

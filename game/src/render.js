@@ -3,10 +3,10 @@
 
 import { ENEMIES, ITEMS, STRUCTURES, TILE, VIEW } from './config.js';
 import { MOONLIGHT, PALETTE } from './palette.js';
-import { Lighting } from './lighting.js';
-import { isLit, lightRadius } from './structures.js';
+import { gatherLights, Lighting } from './lighting.js';
+import { isLit } from './structures.js';
 import { playerBlinking } from './combat.js';
-import { swingPoint, torchRadius } from './player.js';
+import { swingPoint } from './player.js';
 
 /**
  * Everything on screen that needs sorting by its feet, gathered once per frame. The
@@ -42,8 +42,7 @@ export function renderWorld(ctx, world) {
   if (builder.active) drawGhost(ctx, world, camX, camY);
 
   // Gather the light for this frame before anything is drawn over it.
-  lighting.begin();
-  collectLights(world, lighting, weather.lightPenalty);
+  gatherLights(world, lighting);
 
   for (const item of collectDrawables(world, camX, camY)) {
     if (item.kind === 'node') drawNode(ctx, world, item.ref, camX, camY);
@@ -63,36 +62,6 @@ export function renderWorld(ctx, world) {
   drawFloaters(ctx, world, camX, camY);
   weather.drawRain(ctx);
   Lighting.vignette(ctx, 0.22 + sky.dark * 0.2);
-}
-
-/** Fills the lighting rig: the sky itself at midday, every fire, the torch, the totems. */
-function collectLights(world, lighting, penalty) {
-  const { structures, player, clock } = world;
-  const sky = clock.sky();
-
-  // By day the world is lit everywhere, so the survival meter reads as safe.
-  if (sky.dark < 0.3) lighting.add(player.x, player.y, 9999, 0.2, 1 - sky.dark / 0.3);
-
-  for (const s of structures) {
-    const r = lightRadius(s, penalty);
-    if (r <= 0) continue;
-    const flicker = s.kind === 'campfire' ? Math.sin(s.flicker) * 0.055 + Math.sin(s.flicker * 2.7) * 0.03 : 0;
-    lighting.add(s.x, s.y - 4, r, s.kind === 'campfire' ? 1 : 0.1, 1, flicker);
-  }
-
-  const tr = torchRadius(player) * penalty;
-  if (tr > 0) {
-    const flicker = Math.sin(performance.now() / 70) * 0.07;
-    lighting.add(player.x, player.y - 6, tr, 1, 0.95, flicker);
-  }
-
-  // Creature eyes are their own small lamps. They throw almost no useful light, but at
-  // night they are how a player spots what is coming before it has a shape.
-  for (const e of world.enemies) {
-    const spec = ENEMIES[e.kind];
-    if (!e.alive || !spec.eyeGlow) continue;
-    lighting.add(e.x, e.y - 12, spec.eyeGlow.radius, 0.0, 0.5, Math.sin(e.animTime * 5) * 0.12);
-  }
 }
 
 /** The hot core of each creature's eyes, added over the darkness so they truly glow. */

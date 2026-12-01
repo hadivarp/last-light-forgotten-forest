@@ -9,7 +9,7 @@ import { Camera } from './camera.js';
 import { DayNight } from './daynight.js';
 import { Weather } from './weather.js';
 import { Particles } from './particles.js';
-import { Lighting } from './lighting.js';
+import { gatherLights, Lighting } from './lighting.js';
 import { HOTBAR, Inventory } from './inventory.js';
 import { Crafting } from './crafting.js';
 import { Builder } from './building.js';
@@ -17,12 +17,12 @@ import { Audio } from './audio.js';
 import { bakeAtlas, surface } from './sprites.js';
 import { TerrainCache } from './terrain.js';
 import { findSpawn, generateTerrain, scatterNodes } from './worldgen.js';
-import { makePlayer, lightTorch, movePlayer, startSwing, tickPlayerTimers, torchRadius } from './player.js';
+import { makePlayer, lightTorch, movePlayer, startSwing, tickPlayerTimers } from './player.js';
 import { eat, restInShelter, tickSurvival } from './survival.js';
 import { gather, nodeInReach, nodePrompt, updateNodes } from './resources.js';
 import { SpawnDirector, updateEnemy } from './enemies.js';
 import { cullDead, enemyStrike, nearestThreat, resolveSwing, updateFloaters } from './combat.js';
-import { cookAtFire, feedFire, isLit, nearestLitFire, promptFor, updateStructure } from './structures.js';
+import { cookAtFire, feedFire, nearestLitFire, promptFor, updateStructure } from './structures.js';
 import { renderWorld } from './render.js';
 import { drawCrafting, drawHud } from './hud.js';
 import { drawDeath, drawFirstLight, drawTitle } from './ui.js';
@@ -136,8 +136,7 @@ function update(dt) {
   world.director.update(dt, world);
 
   // The lighting rig must be up to date before the creatures read it.
-  lighting.begin();
-  refreshLights();
+  gatherLights(world, lighting);
 
   for (const e of world.enemies) {
     if (e.alive) updateEnemy(e, dt, world, (enemy, dmg) => enemyStrike(world, enemy, dmg));
@@ -184,21 +183,6 @@ function update(dt) {
   world.threat = nearestThreat(world.enemies, player);
   world.prompt = currentPrompt();
   camera.follow(player, dt);
-}
-
-/** Rebuilds the light list outside the render pass, so gameplay can read it too. */
-function refreshLights() {
-  const { structures, player, clock, lighting, weather } = world;
-  const sky = clock.sky();
-  if (sky.dark < 0.3) lighting.add(player.x, player.y, 9999, 0.2, 1 - sky.dark / 0.3);
-  for (const s of structures) {
-    const spec = STRUCTURES[s.kind];
-    if (!isLit(s)) continue;
-    const fade = s.kind === 'campfire' ? Math.min(1, 0.45 + s.fuel / 12) : 1;
-    lighting.add(s.x, s.y - 4, spec.light * fade * weather.lightPenalty, s.kind === 'campfire' ? 1 : 0.1);
-  }
-  const tr = torchRadius(player) * weather.lightPenalty;
-  if (tr > 0) lighting.add(player.x, player.y - 6, tr, 1, 0.95);
 }
 
 /** Walks dropped items toward the player and collects them on contact. */
@@ -415,7 +399,7 @@ function frame(now) {
 const scenario = readScenario();
 world = createWorld(scenario.seed);
 if (scenario.name) {
-  mode = applyScenario(world, scenario, { toast, refreshLights });
+  mode = applyScenario(world, scenario, { toast, refreshLights: (w) => gatherLights(w, w.lighting) });
   if (mode === 'playing') world.intro = 0;
 }
 requestAnimationFrame(frame);

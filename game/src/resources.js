@@ -29,7 +29,8 @@ export function gather(node, inventory, player, particles, hasAxe, now) {
   if (node.hits > 0) return null;
 
   const gained = {};
-  const multiplier = hasAxe ? (NODES[node.kind].yields.wood || NODES[node.kind].yields.stone ? 2 : 1) : 1;
+  // An axe doubles what a tree or a boulder gives; it is no help picking berries or ferns.
+  const multiplier = hasAxe && (node.kind === 'tree' || node.kind === 'rock') ? 2 : 1;
   for (const [id, n] of Object.entries(spec.yields)) {
     const amount = n * multiplier;
     inventory.add(id, amount);

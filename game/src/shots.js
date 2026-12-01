@@ -297,7 +297,7 @@ export function applyScenario(world, scenario, hooks) {
   world.scenarioTick = null;
   const mode = fn(world);
   world.camera.jumpTo(world.player);
-  hooks.refreshLights();
+  hooks.refreshLights(world);
   return mode;
 }
 

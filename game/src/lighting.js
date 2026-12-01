@@ -1,8 +1,40 @@
 // The system the game is named for. Night is a sheet of darkness laid over the world;
 // every fire, torch and totem burns a hole through it and then glows warmly on top.
 
-import { VIEW } from './config.js';
+import { ENEMIES, VIEW } from './config.js';
 import { surface } from './sprites.js';
+import { isLit, lightRadius } from './structures.js';
+import { torchRadius } from './player.js';
+
+/**
+ * Fills a lighting rig from the world: daylight as a whole-map fill, every lit
+ * structure, the carried torch, and each creature's eyes. Gameplay reads this to decide
+ * what is safe and the renderer reads it to decide what is visible, so both must see
+ * exactly the same lights — hence one function rather than a copy on each side.
+ */
+export function gatherLights(world, lighting) {
+  const { structures, player, clock, weather, enemies } = world;
+  const sky = clock.sky();
+  lighting.begin();
+
+  if (sky.dark < 0.3) lighting.add(player.x, player.y, 9999, 0.2, 1 - sky.dark / 0.3);
+
+  for (const s of structures) {
+    if (!isLit(s)) continue;
+    const r = lightRadius(s, weather.lightPenalty);
+    if (r <= 0) continue;
+    const flicker = s.kind === 'campfire' ? Math.sin(s.flicker) * 0.055 + Math.sin(s.flicker * 2.7) * 0.03 : 0;
+    lighting.add(s.x, s.y - 4, r, s.kind === 'campfire' ? 1 : 0.1, 1, flicker);
+  }
+
+  const tr = torchRadius(player) * weather.lightPenalty;
+  if (tr > 0) lighting.add(player.x, player.y - 6, tr, 1, 0.95, Math.sin(performance.now() / 70) * 0.07);
+
+  for (const e of enemies) {
+    const glow = ENEMIES[e.kind].eyeGlow;
+    if (e.alive && glow) lighting.add(e.x, e.y - 12, glow.radius, 0.0, 0.5, Math.sin(e.animTime * 5) * 0.12);
+  }
+}
 
 export class Lighting {
   constructor() {

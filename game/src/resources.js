@@ -1,5 +1,4 @@
-// Gathering: finding the node under the player's reach, knocking it down a hit at a
-// time, paying out what it holds, and letting the forest grow it back.
+// Gathering: the node in reach, knocked down a hit at a time, then grown back.
 
 import { NODES } from './config.js';
 

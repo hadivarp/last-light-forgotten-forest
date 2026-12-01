@@ -1,10 +1,6 @@
 /* The page around the canvas: a dark room with the game as the only lit thing in it. */
 
-:root {
-  color-scheme: dark;
-  --ink: #050a0c;
-  --edge: rgba(126, 224, 196, 0.18);
-}
+:root { color-scheme: dark; --ink: #050a0c; --edge: rgba(126, 224, 196, 0.18); }
 
 * { box-sizing: border-box; }
 
@@ -35,14 +31,9 @@ html, body {
   background: var(--ink);
   border: 1px solid var(--edge);
   border-radius: 3px;
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.8),
-    0 22px 70px rgba(0, 0, 0, 0.75),
-    0 0 90px rgba(126, 224, 196, 0.06);
+  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.75), 0 0 90px rgba(126, 224, 196, 0.06);
   image-rendering: pixelated;
   cursor: crosshair;
   outline: none;
+  user-select: none;
 }
-
-/* The canvas owns every pixel of the game, so nothing here may select or drag. */
-canvas { user-select: none; -webkit-user-drag: none; }

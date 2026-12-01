@@ -1,5 +1,5 @@
-// What the player builds and what it does once it stands: a campfire that eats wood to
-// hold back the dark, a lean-to to sleep off a night, and a totem the Hollows will not pass.
+// What the player builds and what it does: a campfire that eats wood to hold back the
+// dark, a lean-to to sleep off a night, a totem the Hollows will not pass.
 
 import { STRUCTURES } from './config.js';
 

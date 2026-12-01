@@ -1,5 +1,5 @@
-// Every pixel in LAST LIGHT is drawn here, in code, at world resolution and baked once
-// into offscreen canvases. Nothing is loaded from a file: the art is the program.
+// Every pixel is drawn here, in code, and baked once into offscreen canvases.
+// Nothing is loaded from a file: the art is the program.
 
 import { PALETTE } from './palette.js';
 import { hash3, makeRng } from './rng.js';

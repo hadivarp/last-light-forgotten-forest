@@ -134,7 +134,7 @@ export const SPAWNS = {
   dayCapBase: 1,
   dayCapPerDay: 1,
   dayCapMax: 4,
-  nightCapBase: 7,
+  nightCapBase: 4,
   nightCapPerDay: 2.5,
   nightCapMax: 26,
   intervalDay: 9.5,

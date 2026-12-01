@@ -1,5 +1,4 @@
-// The clock that drives everything else: how dark the world is, what may spawn in it,
-// and how long the player has before the light goes.
+// The clock that drives the rest: how dark it is, what spawns, and how long is left.
 
 import { CLOCK } from './config.js';
 import { SKY, mix } from './palette.js';

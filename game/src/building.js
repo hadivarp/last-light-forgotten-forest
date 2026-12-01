@@ -1,5 +1,5 @@
-// Placing a structure in the world: a ghost that follows the cursor, turns red where it
-// cannot go, and snaps to the tile grid so a camp comes out tidy.
+// Placing a structure: a ghost on the cursor that turns red where it cannot go and
+// snaps to the tile grid, so a camp comes out tidy.
 
 import { ITEMS, STRUCTURES, TILE } from './config.js';
 import { isBlocking } from './worldgen.js';

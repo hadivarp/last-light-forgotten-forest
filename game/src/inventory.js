@@ -1,5 +1,4 @@
-// What the survivor is carrying: counted stacks, the hotbar, and the rules for
-// eating, lighting and placing whatever is selected.
+// What the survivor carries: stacks, the hotbar, and the rules for using a slot.
 
 import { ITEMS } from './config.js';
 

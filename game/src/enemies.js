@@ -81,7 +81,7 @@ export function updateEnemy(e, dt, world, onAttack) {
       onAttack(e, spec.damage);
       e.cooldown = spec.attackDelay;
     }
-    if (e.stateTime > rush.time || blocked(terrain, e.x, e.y)) {
+    if (e.stateTime > rush.time || blocked(terrain, e.x, e.y) || (world.nodeGrid && world.nodeGrid.blocks(e.x, e.y, spec.radius * 0.6))) {
       e.x -= e.chargeVX * dt; e.y -= e.chargeVY * dt;
       e.state = 'chase'; e.stateTime = 0; e.cooldown = Math.max(e.cooldown, 0.55);
     }
@@ -108,19 +108,21 @@ export function updateEnemy(e, dt, world, onAttack) {
 
   if (speed > 0) {
     const len = Math.hypot(tx, ty) || 1;
-    stepTowards(e, (tx / len) * speed, (ty / len) * speed, dt, terrain);
+    stepTowards(e, (tx / len) * speed, (ty / len) * speed, dt, terrain, world.nodeGrid);
   }
   stepAnim(e, dt, speed);
 }
 
 /** Moves one axis at a time so a creature slides along the shore instead of sticking. */
-function stepTowards(e, vx, vy, dt, terrain) {
+function stepTowards(e, vx, vy, dt, terrain, grid) {
+  const r = ENEMIES[e.kind].radius * 0.6;
+  const free = (x, y) => !blocked(terrain, x, y) && !(grid && grid.blocks(x, y, r));
   e.vx = vx; e.vy = vy;
   const nx = e.x + vx * dt;
-  if (!blocked(terrain, nx, e.y)) e.x = nx;
+  if (free(nx, e.y)) e.x = nx;
   else e.wanderAngle += 1.9;
   const ny = e.y + vy * dt;
-  if (!blocked(terrain, e.x, ny)) e.y = ny;
+  if (free(e.x, ny)) e.y = ny;
   else e.wanderAngle += 1.9;
 }
 
@@ -185,7 +187,7 @@ export class SpawnDirector {
 
     const kind = this.pickKind(clock);
     if (!kind) return;
-    const spot = this.findSpot(player, terrain);
+    const spot = this.findSpot(player, terrain, world.nodeGrid);
     if (spot) enemies.push(makeEnemy(kind, spot.x, spot.y));
   }
 
@@ -201,14 +203,14 @@ export class SpawnDirector {
   }
 
   /** A walkable spot on a ring just outside the view, so nothing pops in on screen. */
-  findSpot(player, terrain) {
+  findSpot(player, terrain, grid) {
     for (let i = 0; i < 26; i++) {
       const a = this.rng() * Math.PI * 2;
       const d = SPAWNS.ringMin + this.rng() * (SPAWNS.ringMax - SPAWNS.ringMin);
       const x = player.x + Math.cos(a) * d;
       const y = player.y + Math.sin(a) * d;
       if (x < TILE * 2 || y < TILE * 2 || x > (WORLD.w - 2) * TILE || y > (WORLD.h - 2) * TILE) continue;
-      if (!blocked(terrain, x, y)) return { x, y };
+      if (!blocked(terrain, x, y) && !(grid && grid.blocks(x, y, 8))) return { x, y };
     }
     return null;
   }

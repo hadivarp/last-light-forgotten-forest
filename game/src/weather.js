@@ -1,5 +1,5 @@
-// Turns the weather over on its own and draws it: drifting fog banks, slanting rain and
-// the wind that bends every blade of grass in the game.
+// Turns the weather over and draws it: fog banks, slanting rain, and the wind that
+// bends every blade of grass in the game.
 
 import { VIEW, WEATHER } from './config.js';
 import { makeRng } from './rng.js';

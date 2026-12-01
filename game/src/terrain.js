@@ -1,5 +1,5 @@
-// Bakes the ground into reusable chunk canvases. A chunk is drawn once, pixel by pixel,
-// then blitted every frame, which is what keeps a 240x240 tile island cheap to show.
+// Bakes the ground into chunk canvases: drawn once, blitted every frame, which is
+// what keeps a 240x240 tile island cheap to show.
 
 import { GROUND, TILE } from './config.js';
 import { GROUND_RAMPS, PALETTE } from './palette.js';

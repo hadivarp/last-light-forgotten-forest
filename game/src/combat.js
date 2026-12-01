@@ -1,5 +1,4 @@
-// Swings landing, creatures dying, and the floating numbers that make both read at a
-// glance.
+// Swings landing, creatures dying, and the numbers that make both read at a glance.
 
 import { ENEMIES, ITEMS, PLAYER } from './config.js';
 import { PALETTE } from './palette.js';

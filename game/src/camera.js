@@ -1,5 +1,5 @@
-// A camera that leads the player toward where they are heading, so a threat comes into
-// view before it reaches them, and shakes when something lands.
+// A camera that leads where the player is heading, so a threat comes into view
+// before it reaches them, and shakes when something lands.
 
 import { TILE, VIEW, WORLD } from './config.js';
 

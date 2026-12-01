@@ -1,5 +1,4 @@
-// Grows the Forgotten Forest from a seed: an island of ground tiles, then the trees,
-// rocks, bushes and ferns that stand on it.
+// Grows the forest from a seed: ground tiles, then what stands on them.
 
 import { GROUND, NODES, WORLD } from './config.js';
 import { fbm, makeRng, valueNoise } from './rng.js';

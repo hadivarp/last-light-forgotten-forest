@@ -1,5 +1,4 @@
-// Every sound is synthesised here with WebAudio. No audio file ships with the game, so
-// there is nothing to download and nothing to load.
+// Every sound is synthesised with WebAudio: no audio file ships with the game.
 
 const NOTES = { c: 261.63, d: 293.66, e: 329.63, f: 349.23, g: 392.0, a: 440.0, b: 493.88 };
 

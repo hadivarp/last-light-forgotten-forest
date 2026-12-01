@@ -29,7 +29,7 @@ export function makePlayer(x, y) {
 }
 
 /** Steers, slides along blocked tiles, and keeps the walk cycle in step with the speed. */
-export function movePlayer(player, axis, dt, terrain, wantSprint) {
+export function movePlayer(player, axis, dt, terrain, wantSprint, grid) {
   const canSprint = wantSprint && player.hunger > 6 && (axis.x !== 0 || axis.y !== 0);
   player.sprinting = canSprint;
   const top = canSprint ? PLAYER.sprintSpeed : PLAYER.speed;
@@ -49,8 +49,8 @@ export function movePlayer(player, axis, dt, terrain, wantSprint) {
   const speed = Math.hypot(player.vx, player.vy);
   if (speed > top) { player.vx = (player.vx / speed) * top; player.vy = (player.vy / speed) * top; }
 
-  slide(player, player.vx * dt, 0, terrain);
-  slide(player, 0, player.vy * dt, terrain);
+  slide(player, player.vx * dt, 0, terrain, grid);
+  slide(player, 0, player.vy * dt, terrain, grid);
 
   // Four-frame walk cycle; frames 1 and 3 are the strides, 0 and 2 the passes.
   if (speed > 6) {
@@ -63,14 +63,19 @@ export function movePlayer(player, axis, dt, terrain, wantSprint) {
   }
 }
 
-/** Moves one axis and gives the step back if it would end inside a blocked tile. */
-function slide(player, dx, dy, terrain) {
+/**
+ * Moves one axis and gives the step back if it would end in water or inside a trunk.
+ * Axis at a time is what lets a player slide along a shoreline or round a boulder
+ * instead of sticking to it.
+ */
+function slide(player, dx, dy, terrain, grid) {
   const nx = player.x + dx, ny = player.y + dy;
   const r = PLAYER.radius;
   const corners = [[nx - r, ny - r], [nx + r, ny - r], [nx - r, ny + r], [nx + r, ny + r]];
   for (const [cx, cy] of corners) {
     if (isBlocking(terrain, Math.floor(cx / TILE), Math.floor(cy / TILE))) return;
   }
+  if (grid && grid.blocks(nx, ny, r)) return;
   player.x = nx;
   player.y = ny;
 }

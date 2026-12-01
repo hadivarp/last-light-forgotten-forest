@@ -1,6 +1,5 @@
-// LAST LIGHT — Forgotten Forest.
-// Boots the canvas, builds a world from a seed, and runs the loop: read input, step
-// every system, draw the world, draw the HUD.
+// LAST LIGHT — Forgotten Forest. Boots the canvas, builds a world from a seed, and
+// runs the loop: read input, step every system, draw the world, draw the HUD.
 
 import { CLOCK, ENEMIES, ITEMS, PLAYER, STRUCTURES, TILE, VIEW } from './config.js';
 import { PALETTE } from './palette.js';
@@ -16,6 +15,7 @@ import { Builder } from './building.js';
 import { Audio } from './audio.js';
 import { bakeAtlas, surface } from './sprites.js';
 import { TerrainCache } from './terrain.js';
+import { NodeGrid } from './nodegrid.js';
 import { findSpawn, generateTerrain, scatterNodes } from './worldgen.js';
 import { makePlayer, lightTorch, movePlayer, startSwing, tickPlayerTimers } from './player.js';
 import { eat, restInShelter, tickSurvival } from './survival.js';
@@ -55,6 +55,7 @@ function createWorld(seed) {
     seed,
     terrain,
     terrainCache: new TerrainCache(terrain, seed),
+    nodeGrid: new NodeGrid(nodes),
     atlas: bakeAtlas(seed),
     nodes,
     structures: [],
@@ -133,7 +134,8 @@ function update(dt) {
     handlePlayInput(dt);
   }
 
-  movePlayer(player, crafting.open ? { x: 0, y: 0 } : input.axis(), dt, world.terrain, input.down('ShiftLeft') || input.down('ShiftRight'));
+  movePlayer(player, crafting.open ? { x: 0, y: 0 } : input.axis(), dt, world.terrain,
+    input.down('ShiftLeft') || input.down('ShiftRight'), world.nodeGrid);
   if (player.sprinting && player.stepTimer <= 0) {
     player.stepTimer = 1;
     particles.footfall(player.x, player.y + 8, '#55604f');

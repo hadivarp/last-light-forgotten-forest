@@ -117,7 +117,7 @@ const SCENARIOS = {
     world.weather.strength = 0.45;
     world.weather.target = 0.45;
 
-    // A camp the player has clearly worked: the ground cleared, the wood pushed back.
+    // A camp the player has worked: ground cleared, wood pushed back.
     clearCamp(world, player.x, player.y, 62);
     regrowRing(world, player.x, player.y, 64, 190, 40);
     scatterRing(world, player.x, player.y, 70, 150, [['bush', 5], ['rock', 4], ['fern', 5]]);
@@ -138,8 +138,7 @@ const SCENARIOS = {
     player.dir = 'right';
     player.frame = 1;
 
-    // Three creatures held at the rim of the firelight, close enough to read and to
-    // matter, far enough that the camp they are circling is still the subject.
+    // Three creatures held at the rim of the firelight, circling the camp.
     const poses = [
       [hunter(world, 'hollow', player.x + 92, player.y - 44), player.x + 92, player.y - 44],
       [hunter(world, 'hollow', player.x + 112, player.y + 40), player.x + 112, player.y + 40],
@@ -150,7 +149,7 @@ const SCENARIOS = {
     return 'playing';
   },
 
-  /** Daylight gathering: the forest at its greenest, an axe swing landing on a pine. */
+  /** Daylight gathering: an axe swing landing on a pine in its own glade. */
   gather(world) {
     const { player, inventory, clock } = world;
     clock.phase = 0.22;
@@ -177,7 +176,7 @@ const SCENARIOS = {
         const d = Math.hypot(n.x - tree.x, n.y - tree.y);
         if (n !== tree && n.alive && d < 56) { n.alive = false; n.cleared = true; n.respawnAt = 9e9; }
       }
-      // A felled stump and the wood it gave, lying where the player left them.
+      // A felled stump and the wood it gave.
       const stump = world.nodes.find((n) => n.kind === 'tree' && n.cleared && Math.hypot(n.x - tree.x, n.y - tree.y) < 56);
       if (stump) { stump.cleared = false; }
       world.drops.push({ id: 'wood', n: 2, x: tree.x - 54, y: tree.y + 26, bob: 0.4 });
@@ -193,8 +192,7 @@ const SCENARIOS = {
       world.floaters.push({ x: tree.x, y: tree.y - 30, text: '+4 Wood', colour: '#7ee0c4', size: 1.15, life: 1, max: 1 });
       world.camera.jumpTo(player);
 
-      // Hold the gather going: the swing re-arms and the chips keep flying, so the
-      // frame shows the act rather than the second after it.
+      // Hold the gather: the swing re-arms, so the frame shows the act.
       let sinceChips = 0;
       world.scenarioTick = (w, dt) => {
         if (w.player.swing <= 0.02) {
@@ -209,7 +207,7 @@ const SCENARIOS = {
         }
       };
     }
-    // A Bramblehog already charging in from the open ground, so the day is not safe.
+    // A Bramblehog charging in: the day is not safe either.
     const hog = hunter(world, 'bramblehog', player.x + 104, player.y + 52, 'chase');
     const outer = world.scenarioTick;
     world.scenarioTick = (w, dt) => {
@@ -257,8 +255,7 @@ const SCENARIOS = {
     world.particles.burst(player.x + 26, player.y - 8, 10, ['#1a2030', '#9df0d6'], 58, { gravity: 30 });
     world.floaters.push({ x: player.x + 26, y: player.y - 22, text: '26', colour: '#ffd9a0', size: 1, life: 1, max: 1 });
 
-    // Hold the exchange: the cast stays put, the axe keeps swinging, and the Hollow
-    // keeps winding up to answer.
+    // Hold the exchange: cast pinned, axe swinging, Hollow winding up to answer.
     const poses = [[near, player.x + 28, player.y - 4], [far, player.x + 86, player.y + 44], [stalker, player.x - 20, player.y - 58]];
     let sinceSpark = 0;
     world.scenarioTick = (w, dt) => {
@@ -267,8 +264,7 @@ const SCENARIOS = {
         w.player.swing = PLAYER.swingTime * 0.62;
         w.player.swingAngle = -0.1;
       }
-      // The sparks land on their own beat. Re-fired every swing they stack into a
-      // column of glowing pixels instead of reading as one blow connecting.
+      // Sparks on their own beat; per-swing they stack into a column of pixels.
       sinceSpark += dt;
       if (sinceSpark > 0.8) {
         sinceSpark = 0;
@@ -285,8 +281,7 @@ const SCENARIOS = {
   /** The crafting book open over a lit camp at dusk. */
   craft(world) {
     SCENARIOS.camp(world);
-    // Daylight behind the panel: at contact-sheet size a night shot of a dark UI box
-    // reads as nothing at all, while the same panel over a green wood reads as a game.
+    // Daylight behind the panel: at thumbnail size a dark box over dark reads as nothing.
     world.clock.phase = 0.3;
     world.clock.day = 3;
     world.wasNight = false;

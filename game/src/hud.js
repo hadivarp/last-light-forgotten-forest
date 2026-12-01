@@ -1,5 +1,5 @@
-// The heads-up display, drawn at full canvas resolution over the upscaled world: three
-// survival meters, the day clock, the hotbar, and the prompt for whatever is in reach.
+// The heads-up display over the upscaled world: the three meters, the day clock,
+// the hotbar, and the prompt for whatever is in reach.
 
 import { CLOCK, ITEMS, PLAYER, STRUCTURES } from './config.js';
 import { PALETTE } from './palette.js';
@@ -298,8 +298,7 @@ export function drawCrafting(ctx, world, cw, ch) {
   const rows = crafting.list(inventory);
   const w = 600, rowH = 58, h = 92 + rows.length * rowH;
   const x = Math.round((cw - w) / 2), y = Math.round((ch - h) / 2);
-  // Fixed columns: icon, then name and blurb, then the cost ledger. Letting the costs
-  // flow back from the right edge ran them straight through the longer names.
+  // Fixed columns; costs flowing back from the right ran through the longer names.
   const nameX = x + 68;
   const costX = x + 300;
   const costW = 92;

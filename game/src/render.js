@@ -1,5 +1,5 @@
-// Draws one frame of the world into the low-resolution buffer: ground, then everything
-// that stands on it sorted back to front, then weather and the night over the top.
+// Draws one frame into the low-resolution buffer: ground, then everything on it
+// sorted back to front, then weather and the night over the top.
 
 import { ENEMIES, ITEMS, STRUCTURES, TILE, VIEW } from './config.js';
 import { MOONLIGHT, PALETTE } from './palette.js';
@@ -162,8 +162,7 @@ function drawEnemy(ctx, world, e, camX, camY) {
   ctx.save();
   if (!e.alive) ctx.globalAlpha = Math.max(0, e.deathTime / 0.4);
 
-  // The wind-up tell: a halo gathers behind the creature and its own pixels brighten,
-  // so the player reads "about to strike" without a block of colour covering the shape.
+  // The wind-up tell: a halo gathers and the creature's own pixels brighten.
   const tell = e.state === 'windup' ? Math.min(1, e.stateTime / spec.windup) : 0;
   if (tell > 0) {
     const colour = spec.eyeGlow ? spec.eyeGlow.colour : '#9df0d6';

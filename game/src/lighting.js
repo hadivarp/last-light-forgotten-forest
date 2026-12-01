@@ -63,10 +63,7 @@ export class Lighting {
     return Math.min(1, best);
   }
 
-  /**
-   * Lays the night over `ctx`, then adds the warm halo. `sky.dark` is how black the
-   * frame goes; the tint keeps dusk purple and deep night blue instead of grey.
-   */
+  /** Lays the night over `ctx`, then the warm halo. `sky.dark` is how black it goes. */
   render(ctx, camX, camY, sky, ambientBoost = 0) {
     const dark = Math.max(0, sky.dark - ambientBoost);
     const m = this.mask.ctx;
@@ -97,9 +94,7 @@ export class Lighting {
       ctx.drawImage(this.mask.canvas, 0, 0);
     }
 
-    // The warm halo, added on top so firelight spills colour onto the ground. It is
-    // deliberately weak and tight: a strong wide one blows the camp out to white and
-    // hides the very thing the light was lit to show.
+    // The warm halo. Weak and tight on purpose: a wide one blows the camp to white.
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
     for (const s of this.sources) {
@@ -122,10 +117,7 @@ export class Lighting {
     ctx.restore();
   }
 
-  /**
-   * Cold moonlight laid over the frame before the darkness sheet, so shapes outside the
-   * firelight stay legible as silhouettes instead of going to flat black.
-   */
+  /** Cold moonlight, so shapes outside the firelight stay legible silhouettes. */
   static moonWash(ctx, sky, moon) {
     const amount = Math.min(1, sky.dark / 0.7) * moon.strength;
     if (amount < 0.02) return;

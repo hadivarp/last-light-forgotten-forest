@@ -1,5 +1,4 @@
-// Health, hunger and the Last Light meter: the three clocks running against the player
-// and the way they feed each other.
+// Health, hunger and the Last Light meter: three clocks running against the player.
 
 import { ITEMS, PLAYER, SURVIVAL } from './config.js';
 
